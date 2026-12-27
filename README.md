@@ -42,3 +42,19 @@ cp .env.example .env   # указать OPENROUTER_API_KEY
 ```bash
 .venv/bin/python smolagents_3/main.py
 ```
+
+## smolagents_4
+
+`CodeAgent` на той же бесплатной модели `nvidia/nemotron-3.5-super-vl:free`. Инструмент один — `image_generator`: по текстовому описанию он запрашивает картинку у `https://image.pollinations.ai` и возвращает `PIL.Image`. В `instructions` сказано вызвать его до финального ответа. Лимит — `max_steps=2`: каждый шаг это один запрос к модели, внутри шага она может и вызвать инструмент, и передать результат в `final_answer`.
+
+Готовый `m-ric/text-to-image` с `InferenceClientModel` здесь не используется. Модель по умолчанию не поддерживается включёнными провайдерами Hugging Face, а сам инструмент вызывает FLUX.1-schnell и получает 402.
+
+`agent.run(...)` возвращает картинку только если модель передала её в `final_answer`. Если сервис ответил ошибкой (503 или 402) и шаги закончились, результат будет текстом `AgentText`, и у него нет `.save()`. Бесплатный Pollinations нестабилен: тот же запрос может пройти, а следующий — временно отклониться.
+
+### Запуск
+
+```bash
+.venv/bin/python smolagents_4/main.py
+```
+
+Промпт задаётся в `agent.run(...)`. Картинка сохраняется рядом со скриптом, сейчас в `dream-space.png`.
