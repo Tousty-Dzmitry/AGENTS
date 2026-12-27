@@ -70,3 +70,8 @@ Thumbs.db
 # Logs
 *.log
 logs/
+
+# Generated images
+*.png
+*.jpg
+*.jpeg
